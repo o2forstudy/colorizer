@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Colorizer</title>
+  <style>
+    :root {
+      --ink: #14120f;
+      --paper: #f4efe6;
+      --card: #fffdf8;
+      --line: #d9d0c3;
+      --muted: #6f675e;
+      --accent: #c45c26;
+      --accent-dark: #9a4316;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, #fff 0, transparent 36%),
+        var(--paper);
+      font-family: Georgia, "Iowan Old Style", "Palatino Linotype", serif;
+    }
+
+    main {
+      width: min(980px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 48px 0 64px;
+    }
+
+    header p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-family: "Segoe UI", sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      font-size: 13px;
+    }
+
+    h1 {
+      margin: 0;
+      font-weight: 500;
+      font-size: clamp(40px, 6vw, 68px);
+      letter-spacing: -0.03em;
+    }
+
+    form {
+      margin-top: 32px;
+      padding: 20px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    .drop {
+      display: grid;
+      place-items: center;
+      min-height: 180px;
+      padding: 24px;
+      text-align: center;
+      border: 1.5px dashed #b7ad9f;
+      border-radius: 14px;
+      background: #faf7f2;
+      cursor: pointer;
+    }
+
+    .drop strong {
+      display: block;
+      font-size: 22px;
+      font-weight: 500;
+    }
+
+    .drop span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-family: "Segoe UI", sans-serif;
+      font-size: 14px;
+    }
+
+    input[type="file"] {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-top: 16px;
+    }
+
+    button, .download {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    button {
+      color: white;
+      background: var(--accent);
+    }
+
+    button:hover { background: var(--accent-dark); }
+
+    .error {
+      margin: 16px 0 0;
+      color: #8d2b16;
+      font-family: "Segoe UI", sans-serif;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    figure {
+      margin: 0;
+      padding: 12px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+    }
+
+    figcaption {
+      margin-bottom: 10px;
+      font-family: "Segoe UI", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      background: #ece7df;
+    }
+
+    .download {
+      display: inline-block;
+      margin-top: 16px;
+      color: var(--ink);
+      background: #efe7da;
+    }
+
+    @media (max-width: 720px) {
+      .results { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p>Black and white to color</p>
+      <h1>Bring the picture back.</h1>
+    </header>
+
+    <form method="post" enctype="multipart/form-data">
+      {% csrf_token %}
+      <label class="drop" for="image">
+        <div>
+          <strong id="file-label">Drop a grayscale photo</strong>
+          <span>JPG, PNG, or WEBP</span>
+        </div>
+      </label>
+      <input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/bmp" required>
+      <div class="actions">
+        <button type="submit">Colorize</button>
+      </div>
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+    </form>
+
+    {% if colorized_image %}
+      <section class="results">
+        <figure>
+          <figcaption>Original</figcaption>
+          <img src="{{ original_image }}" alt="Uploaded black and white image">
+        </figure>
+        <figure>
+          <figcaption>Colorized</figcaption>
+          <img src="{{ colorized_image }}" alt="Colorized result">
+        </figure>
+      </section>
+      <a class="download" href="{{ colorized_image }}" download="{{ filename }}">Download color photo</a>
+    {% endif %}
+  </main>
+  <script>
+    const input = document.getElementById("image");
+    const label = document.getElementById("file-label");
+    input.addEventListener("change", () => {
+      label.textContent = input.files.length ? input.files[0].name : "Drop a grayscale photo";
+    });
+  </script>
+</body>
+</html>
